@@ -13,6 +13,7 @@
 ├── GITHUB_URL.txt          # 作品公开链接（若已填写）
 └── scripts/
     ├── parse_case.py       # 容错解析 case.json → 归一化编辑计划
+    ├── make_prompt.py      # 由编辑计划生成带符号逐字说明的图改图指令
     └── build_result.py     # 校验并写出 result.json（含 case_id + 契约字段）
 ```
 
@@ -33,9 +34,10 @@
 
 1. `python3 "$SKILL_DIR/scripts/parse_case.py" --case /input/case.json --out /app/work/plan.json`
 2. 依据 `plan.json` 写出编辑计划 `/app/work/plan.md`。
-3. 调用生图模型做最小化图改图（分批、逐标签）。
-4. 读图逐条核对，写 `/app/work/check.jsonl`；失败则重试或走确定性兜底。
-5. 保存成品图与 `label_check.json`，把契约字段名 → 真实值写入 `/app/work/result_values.json`，然后：
+3. `python3 "$SKILL_DIR/scripts/make_prompt.py" --plan /app/work/plan.json --out /app/work/edit_prompt.md`，生成带符号逐字说明的编辑指令。
+4. 调用生图模型做最小化图改图（分批、逐标签），逐字使用 `edit_prompt.md` 的目标文字与符号说明。
+5. 读图逐条核对，写 `/app/work/check.jsonl`；失败则重试或走确定性兜底。
+6. 保存成品图与 `label_check.json`，把契约字段名 → 真实值写入 `/app/work/result_values.json`，然后：
    `python3 "$SKILL_DIR/scripts/build_result.py" --case /input/case.json --values /app/work/result_values.json --out /app/output/result.json`
 
 ## 关键设计判断
