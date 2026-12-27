@@ -14,6 +14,7 @@ Skill 以 `SKILL.md` 为入口（含有效 `name`/`description` YAML frontmatter
 
 - **`SKILL.md`**：五步主流程——①解析输入、②生成编辑计划、③执行图像编辑、④读图核对、⑤写出结果；内含编辑指令模板、双语排版细则、符号与单位写法规约、重试与确定性兜底规则、异常处理表和常见陷阱清单。
 - **`scripts/parse_case.py`**：容错解析 `/input/case.json`，把原图、目标标签、语言版本、字体、`output_contract` 归一到统一的 `plan.json`。对键名做大小写/连字符/下划线不敏感的查找，兼容契约字段的多种写法，减少对未知案例 schema 的脆弱性。
+- **`scripts/make_prompt.py`**：把 `plan.json` 转成带「特殊符号逐字说明」（如 `µ=Greek mu`、`₂=下标2`、`−=负号 U+2212`）的图改图编辑指令，供生图模型逐字使用，减少上下标/希腊字母/单位被画错。
 - **`scripts/build_result.py`**：读取 case.json 的 `output_contract` 提取必填字段名，把执行中产生的真实值合并并自动补 `case_id`，校验缺失字段后写出 `/app/output/result.json`，避免凭经验写死字段导致 `output_coverage` 失分。
 - **`README.md`**：调用方式、输入输出、目录结构、关键设计判断与限制。
 
